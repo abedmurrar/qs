@@ -18,6 +18,38 @@ Lead Maintainer: [Jordan Harband](https://github.com/ljharb)
 
 The **qs** module was originally created and maintained by [TJ Holowaychuk](https://github.com/visionmedia/node-querystring).
 
+## This fork
+
+This is [abedmurrar/qs](https://github.com/abedmurrar/qs), a fork of
+[ljharb/qs](https://github.com/ljharb/qs) 6.17.1 used by
+[abedmurrar/express](https://github.com/abedmurrar/express) (its extended
+query parser and `express.urlencoded({ extended: true })`). `parse` and
+`stringify` give what qs 6.17.1 gives (a differential test runs both on the
+same random query strings, objects and values, with every option, valid or
+not, and compares the results, the errors, every read of the options, every
+call to a decoder, encoder, filter, sort or `serializeDate`, and the input
+afterwards). It differs in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only) in
+    `lib/`, so `require('qs/lib/parse')` and the other `lib/` paths still
+    work, with a hand-written `lib/index.d.ts` in the shape of `@types/qs`
+  * no dependencies: `side-channel` (and the packages it brings) is
+    replaced by `WeakMap`, and by `Map` for `stringify`'s cycle check, and
+    `es-define-property` by `Object.defineProperty`
+  * Node.js 22 or newer
+  * tests on `node:test` (6.17.1's suite still runs on tape inside it), with
+    100% coverage
+  * no browser bundle (`dist/qs.js`), `bower.json` or `component.json`
+
+One call gives a different result: `require('qs/lib/utils').markOverflow()`
+with a string or another primitive (qs itself only passes it objects) throws
+a TypeError, as a `WeakMap` takes only objects. In 6.17.1 it stores the
+primitive for the life of the process, and every later `parse` then treats
+that string as an array that went over `arrayLimit`: after
+`markOverflow('a', 3)`, `qs.parse('x=a&x=b')` throws.
+
+It is not published to npm: abedmurrar/express vendors it.
+
 ## Usage
 
 ```javascript

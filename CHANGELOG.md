@@ -1,3 +1,15 @@
+## **6.17.2-fork.0** (unreleased)
+- Fork of qs 6.17.1 at abedmurrar/qs, with the same results (ljharb/qs, by Jordan Harband and contributors, BSD-3-Clause)
+- Strict TypeScript in `src/`, compiled to CommonJS in `lib/` (the `lib/*.js` paths stay), with a hand-written `lib/index.d.ts` in the shape of `@types/qs` 6.15.1, plus stringify's `depth`, the `WHATWG` format and the `formats` export
+- No dependencies: `side-channel` replaced by `WeakMap` (and `Map` for `stringify`'s cycle check), `es-define-property` by `Object.defineProperty`
+- `import` sees the same names as in 6.17.1, for every `lib/` file (no `__esModule`)
+- `utils.markOverflow()` throws a TypeError for a primitive, where 6.17.1 stores it for the life of the process (and every later `parse` reads that string as an overflowed array)
+- Requires Node.js 22 or newer
+- No `var`: `const` and `let` (Biome's `noVar` rule), also in 6.17.1's tests
+- Tests: 6.17.1's suite (tape, run inside `node:test`), plus a differential test against qs 6.17.1 on random query strings, objects, values and options
+- CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
+- No browser bundle (`dist/qs.js`), `bower.json` or `component.json`
+
 ## **6.17.1**
 - [Fix] `parse`: `interpretNumericEntities`: decode code points above U+FFFF as surrogate pairs (#640)
 - [Fix] `parse`: respect `plainObjects` for `[]` with `parseArrays: false` (#639)

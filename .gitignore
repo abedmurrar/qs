@@ -16,3 +16,6 @@ coverage/
 .nyc_output/
 
 .npmignore
+
+# build output: src/*.ts compiled by `npm run build` (lib/index.d.ts is hand-written)
+/lib/*.js

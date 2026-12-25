@@ -1,3 +1,89 @@
+## **6.17.3-fork.0** (unreleased)
+- qs 6.17.2's changes, with the same results: every source change from 6.17.1 to 6.17.2 is in `src/`, and 6.17.2's new and changed tests are in the suite (2267 assertions, from 1699)
+- The new `side-channel` uses are `WeakMap`s too: `merge`'s pairs in progress for object input, the overflow objects that hold a named key, and the arrays the comma format is joining. `stringify`'s cycle check is still a `Map`, now one per call instead of one per key, as in 6.17.2
+- The differential test compares with qs 6.17.2 (the `qs-6.17.2` dev dependency), and checks `utils.isPrimitive` too
+- The differential test also generates numeric entities for surrogate halves, the charset sentinels in lowercase hex, keys whose `%252e` escapes differ in hex case (with `decodeDotInKeys` and each `duplicates`), a top-level `__proto__` key, `filter` arrays with `null` and `undefined`, keys named `null` and `undefined`, comma groups of three values, object input whose cyclic values meet in a merge, and an object reached again by a second path after a `filter` swapped one occurrence of it: bugs planted in those 6.17.2 paths passed it before
+- The differential test tells a Buffer, Date or RegExp in a result by its internal slots: 6.17.2's `merge` of two arrays assigns the source's own keys, so a source array's own `__proto__` key sets the result array's prototype, which then made the test itself throw
+- The differential test's cycle property checks for the cycle's RangeError only when the value stringifies without the cycle: an invalid Date met first throws its own (seed 6172 found it)
+- `tape` ^5.11.0, as in 6.17.2
+
+## **6.17.2**
+- [Fix] `parse`: `interpretNumericEntities`: decode a lone surrogate-half entity to U+FFFD
+- [Fix] `parse`: append `[]` values to an array that overflowed `arrayLimit` (#670)
+- [Fix] `parse`: object input: respect `plainObjects` when copying containers (#666)
+- [Fix] `parse`: split on the first `=` when encoded brackets come after it
+- [Fix] `parse`: object input: merge cyclic values that meet without recursing forever
+- [Fix] `stringify`: `arrayFormat: comma`: write a Symbol entry with `encode: false` or in a nested array
+- [Fix] `parse`: `charsetSentinel`: recognize the `utf8` sentinel in lowercase hex
+- [Fix] `stringify`: treat `commaRoundTrip: undefined` as absent
+- [Fix] `stringify`: skip `null` and `undefined` `filter` array entries below the top level, too
+- [Fix] `parse`: `duplicates`: keys that differ only in the hex case of an escape that `decodeDotInKeys` or `decodeBracketsInKeys` decodes are the same key
+- [Fix] `stringify`: `arrayFormat: comma`: serialize a Date in a nested array with `serializeDate`
+- [Fix] `stringify`: `arrayFormat: comma`: do not treat an array of only an empty string as `null`
+- [Fix] `parse`: object input: convert a `comma`-split value past `arrayLimit` to an object, as string input does
+- [Fix] `parse`: keep an index past `arrayLimit` as the key when a plain value comes first
+- [Fix] `parse`: `comma`: flatten an oversized comma group appended to an existing value
+- [Fix] `parse`/`utils`: `merge`: with `strictMerge`, a conflict that starts with the primitive also appends later conflicts
+- [Fix] `parse`: object input: keep a Date, RegExp, or other built-in object as a value when it shares a key with a bracket key
+- [Fix] `parse`: do not reuse a stale value after a decoder returns null for a key (#657)
+- [Fix] `parse`: a `[]` key with no `=` always combines, regardless of `duplicates`
+- [Fix] `parse`: preserve a falsy value colliding with an object (#651)
+- [Fix] `parse`: count sparse elements after a scalar (#649)
+- [Fix] `utils`: `encode`: write one numeric entity per code point in iso-8859-1 mode (#645)
+- [Fix] `parse`: `interpretNumericEntities`: decode numbers above U+10FFFF as U+FFFD (#642)
+- [Fix] `stringify`: `arrayFormat: comma`: encode each item, and keep the separator a literal comma (#338)
+- [Fix] `utils`: `encode`: only return empty strings and arrays as-is
+- [Perf] `utils`: `encode`: copy the leading run of unreserved characters as-is (#662)
+- [Perf] `parse`, `utils`: `combine`: skip `concat` when there is nothing to spread (#189)
+- [Perf] `utils`: walk the elements of sparse arrays, not their holes (#653)
+- [Perf] `parse`: avoid quadratic copying when combining duplicate keys (#652)
+- [Perf] `stringify`: skip the cycle lookup for a primitive value when there is no `filter` function (#650)
+- [Perf] `parse`: store keys without structure directly, skipping `parseKeys` and `merge` (#552)
+- [Perf] `stringify`: track cycles in one side channel instead of one per key
+- [Perf] `utils.encode`: skip the array and `join` for strings under the chunk limit
+- [Perf] `utils`: `merge`: build indexed arrays in linear time
+- [Refactor] `parse`: move `topLevelDotsToBrackets` above `parseValues`
+- [Dev Deps] update `eslint`
+- [Dev Deps] update `tape`
+- [Tests] `parse`: surrogate-pair numeric entities decode wherever they appear
+- [Tests] `utils`: `encode`: pin unreserved-character output across formats (#662)
+- [Tests] `parse`: values past `arrayLimit` keep the indices and objects they would have in an array
+- [Tests] `stringify`: RFC1738 and WHATWG write a `%20` in unencoded text as `+`
+- [Tests] `utils`: `encode`: every ASCII character in each format, and chunk boundaries after a reserved character
+- [Tests] `parse`: a bracket group that opens before the first `=` ends the key at its `]=`
+- [Tests] pin the intended behaviors that #647 asked about
+- [Tests] `parse`: object input: a value merged into a cyclic value
+- [Tests] `stringify`: `arrayFormat: comma` writes a Symbol entry
+- [Tests] `stringify`: `commaRoundTrip: null` throws
+- [Tests] pin the boundary and default cases that #647 proposed
+- [Tests] `stringify`: `filter` array entries select nested keys and indices
+- [Tests] `parse`: `duplicates` with keys whose escapes are decoded later
+- [Tests] `utils`: `encode`: a cyclic array joins its cycle as empty
+- [Tests] `stringify`: `arrayFormat: comma`: single-entry arrays
+- [Tests] `parse`: object-input `comma` values and `arrayLimit`
+- [Tests] `parse`: a plain value and an index past `arrayLimit`
+- [Tests] `parse`: `comma` groups that already flatten past `arrayLimit`
+- [Tests] `parse`/`utils`: `merge`: `strictMerge` conflicts in either order
+- [Tests] `parse`: object input wraps a primitive that shares a key with a bracket key
+- [Tests] `parse`/`stringify`: ignore a `strictNullHandling` or `skipNulls` that is not a boolean
+- [Tests] `parse`: `+` decodes to a space in keys and values
+- [Tests] `parse`: a decoder that returns null for a key without a value drops the parameter (#657)
+- [Tests] `utils`/`parse`: `combine` with primitives, empty arrays, and unspreadable arrays (#189)
+- [Tests] `parse`: object input whose arrays have non-index properties or `undefined` elements (#653)
+- [Tests] `parse`: holes in a decoder's sparse arrays survive combining duplicates (#652)
+- [Tests] `parse`: with `strictMerge: false`, an empty or `null` value does not add a key (#651)
+- [Tests] `parse`: three values merged into an array after a scalar still exceed `arrayLimit` (#649)
+- [Tests] Document explicit `allowDots` precedence for dot options (#646)
+- [Tests] `utils`: `encode`: BMP characters outside latin1 and the surrogate range each become one numeric entity in iso-8859-1 (#645)
+- [Tests] `parse`: surrogate-half numeric entities decode as code units, so iso-8859-1 `stringify` output round-trips (#642)
+- [Tests] `parse`: pin top-level `__proto__` keys, `undefined` decoder results, and depth-0 object input
+- [Tests] `stringify`/`parse`: brackets already in keys stay structural by default (#547)
+- [Tests] `parse`: `duplicates` with mixed plain and bracket notation
+- [Tests] `stringify`: a cycle that a filter cuts off does not throw
+- [Tests] `parse`: literal `[]` inside a bracket group with object input (#494)
+- [Tests] `parse`: `duplicates` does not affect distinct indices or comma-joined values (#329)
+- [Tests] `parse`: add `strictMerge` coverage for strings mixed with dotted objects (#123)
+
 ## **6.17.2-fork.0** (unreleased)
 - Fork of qs 6.17.1 at abedmurrar/qs, with the same results (ljharb/qs, by Jordan Harband and contributors, BSD-3-Clause)
 - Strict TypeScript in `src/`, compiled to CommonJS in `lib/` (the `lib/*.js` paths stay), with a hand-written `lib/index.d.ts` in the shape of `@types/qs` 6.15.1, plus stringify's `depth`, the `WHATWG` format and the `formats` export

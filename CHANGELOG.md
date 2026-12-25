@@ -7,6 +7,7 @@
 - Requires Node.js 22 or newer
 - No `var`: `const` and `let` (Biome's `noVar` rule), also in 6.17.1's tests
 - Tests: 6.17.1's suite (tape, run inside `node:test`), plus a differential test against qs 6.17.1 on random query strings, objects, values and options
+- The differential test also covers empty arrays under `arrayFormat: 'comma'` with `commaRoundTrip` and `allowEmptyArrays`, and strings with several `+` (with and without a `%`) in `decode` and `parse`: three planted bugs there passed it before
 - CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
 - No browser bundle (`dist/qs.js`), `bower.json` or `component.json`
 

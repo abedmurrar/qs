@@ -2,7 +2,7 @@
   "name": "qs",
   "description": "A querystring parser that supports nesting and arrays, with a depth limit",
   "homepage": "https://github.com/abedmurrar/qs",
-  "version": "6.17.2-fork.0",
+  "version": "6.17.3-fork.0",
   "repository": "abedmurrar/qs",
   "funding": {
     "url": "https://github.com/sponsors/ljharb"
@@ -51,9 +51,9 @@
     "iconv-lite": "^0.5.2",
     "mock-property": "^1.1.2",
     "object-inspect": "^1.13.4",
-    "qs-6.17.1": "npm:qs@6.17.1",
+    "qs-6.17.2": "npm:qs@6.17.2",
     "safer-buffer": "^2.1.2",
-    "tape": "^5.10.3",
+    "tape": "^5.11.0",
     "typescript": "^7.0.2"
   },
   "scripts": {

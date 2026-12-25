@@ -1,6 +1,6 @@
 'use strict'
 
-// Runs qs 6.17.1's own suite (test/utils.js, test/stringify.js and
+// Runs qs 6.17.2's own suite (test/utils.js, test/stringify.js and
 // test/parse.js, on tape, as upstream runs them) inside node:test, so
 // `node --test` counts it and its coverage. Each top-level tape test is a
 // node:test test, which fails with the tape assertions that failed in it
@@ -27,7 +27,7 @@ function runTape() {
   })
 }
 
-test('qs 6.17.1 test suite', async (t) => {
+test('qs 6.17.2 test suite', async (t) => {
   const rows = await runTape()
 
   // every tape test, with the top-level test it belongs to
@@ -69,5 +69,5 @@ test('qs 6.17.1 test suite', async (t) => {
   }
 
   t.diagnostic(`${assertions} assertions in ${tops.size} tests, ${skipped} skipped`)
-  assert.ok(assertions >= 1699, `expected qs 6.17.1's 1699 assertions, ran ${assertions}`)
+  assert.ok(assertions >= 2267, `expected qs 6.17.2's 2267 assertions, ran ${assertions}`)
 })

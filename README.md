@@ -21,10 +21,10 @@ The **qs** module was originally created and maintained by [TJ Holowaychuk](http
 ## This fork
 
 This is [abedmurrar/qs](https://github.com/abedmurrar/qs), a fork of
-[ljharb/qs](https://github.com/ljharb/qs) 6.17.1 used by
+[ljharb/qs](https://github.com/ljharb/qs) 6.17.2 used by
 [abedmurrar/express](https://github.com/abedmurrar/express) (its extended
 query parser and `express.urlencoded({ extended: true })`). `parse` and
-`stringify` give what qs 6.17.1 gives (a differential test runs both on the
+`stringify` give what qs 6.17.2 gives (a differential test runs both on the
 same random query strings, objects and values, with every option, valid or
 not, and compares the results, the errors, every read of the options, every
 call to a decoder, encoder, filter, sort or `serializeDate`, and the input
@@ -37,13 +37,13 @@ afterwards). It differs in how it is built:
     replaced by `WeakMap`, and by `Map` for `stringify`'s cycle check, and
     `es-define-property` by `Object.defineProperty`
   * Node.js 22 or newer
-  * tests on `node:test` (6.17.1's suite still runs on tape inside it), with
+  * tests on `node:test` (6.17.2's suite still runs on tape inside it), with
     100% coverage
   * no browser bundle (`dist/qs.js`), `bower.json` or `component.json`
 
 One call gives a different result: `require('qs/lib/utils').markOverflow()`
 with a string or another primitive (qs itself only passes it objects) throws
-a TypeError, as a `WeakMap` takes only objects. In 6.17.1 it stores the
+a TypeError, as a `WeakMap` takes only objects. In 6.17.2 it stores the
 primitive for the life of the process, and every later `parse` then treats
 that string as an array that went over `arrayLimit`: after
 `markOverflow('a', 3)`, `qs.parse('x=a&x=b')` throws.
@@ -247,7 +247,7 @@ assert.deepEqual(withDots, { a: { b: 'c' } });
 ```
 
 Option `decodeDotInKeys` can be used to decode dots in keys
-Note: it implies `allowDots`, so `parse` will error if you set `decodeDotInKeys` to `true`, and `allowDots` to `false`.
+Note: it implies `allowDots` when that option is omitted. If `allowDots` is explicitly set to `false`, dots remain part of the key.
 
 ```javascript
 var withDots = qs.parse('name%252Eobj.first=John&name%252Eobj.last=Doe', { decodeDotInKeys: true });
@@ -314,6 +314,9 @@ var detectedAsIso8859_1 = qs.parse('a=%26%239786%3B', {
 });
 assert.deepEqual(detectedAsIso8859_1, { a: '☺' });
 ```
+
+A number that is not a character, such as a lone surrogate half or anything above U+10FFFF, decodes to U+FFFD, as it does in HTML.
+A high and low surrogate half written as two entities in a row still decode to the one character they encode.
 
 It also works when the charset has been detected in `charsetSentinel` mode.
 
@@ -593,6 +596,14 @@ qs.stringify({ a: ['b', 'c'] }, { arrayFormat: 'comma' })
 
 Note: when using `arrayFormat` set to `'comma'`, you can also pass the `commaRoundTrip` option set to `true` or `false`, to append `[]` on single-item arrays, so that they can round trip through a parse.
 
+With `arrayFormat` set to `'comma'`, each item is encoded on its own and the items are joined with a literal comma, in every `format`, so that items containing commas can round trip through a parse with `comma: true`:
+
+```javascript
+var commaItems = qs.stringify({ a: ['b,c', 'd'] }, { arrayFormat: 'comma' });
+assert.equal(commaItems, 'a=b%2Cc,d');
+assert.deepEqual(qs.parse(commaItems, { comma: true }), { a: ['b,c', 'd'] });
+```
+
 When objects are stringified, by default they use bracket notation:
 
 ```javascript
@@ -608,7 +619,7 @@ qs.stringify({ a: { b: { c: 'd', e: 'f' } } }, { allowDots: true });
 ```
 
 You may encode the dot notation in the keys of object with option `encodeDotInKeys` by setting it to `true`:
-Note: it implies `allowDots`, so `stringify` will error if you set `decodeDotInKeys` to `true`, and `allowDots` to `false`.
+Note: `encodeDotInKeys` implies `allowDots` when that option is omitted. An explicit `allowDots: false` keeps bracket notation for nested keys.
 Caveat: when `encodeValuesOnly` is `true` as well as `encodeDotInKeys`, only dots in keys and nothing else will be encoded.
 ```javascript
 qs.stringify({ "name.obj": { "first": "John", "last": "Doe" } }, { allowDots: true, encodeDotInKeys: true })
